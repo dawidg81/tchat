@@ -42,16 +42,15 @@ int main() {
 
 		char buffer[64] = { 0 };
 
-		size_t valread = recv(new_socket, buffer, sizeof(buffer), 0);
+		valread = recv(new_socket, buffer, sizeof(buffer), 0);
 		if (valread != 64) {
 			printf("Expected receiving 64 bytes but received %d", valread);
 		}
 
 		printf("%s", buffer);
-
-		close(new_socket);
 	}
 
+	close(new_socket);
 	close(server_fd);
 	return 0;
 }
