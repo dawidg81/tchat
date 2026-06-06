@@ -11,7 +11,7 @@
 
 #define	PORT	5000
 
-void recv_msg(int client_fd) {
+void *recv_msg(int client_fd) {
 	char recv_msg[64] = { 0 };
 
 	int valread;
@@ -20,12 +20,13 @@ void recv_msg(int client_fd) {
 	printf("%s", recv_msg);
 }
 
-void send_msg(int client_fd) {
+// We send messages in main() !
+/*void *send_msg(int client_fd) {
 	char send_msg[64] = { 0 };
 	printf("Message: ");
 	scanf("%s", send_msg);
 	send(client_fd, send_msg, sizeof(send_msg), 0);
-}
+}*/
 
 int main() {
 	int status, valread, client_fd;
@@ -51,12 +52,15 @@ int main() {
 	}
 
 	pthread_t recv_thread;
-	pthread_t send_thread;
 
-	while (true) {
-		pthread_create(recv_thread, NULL, recv_msg, NULL);
-		pthread_create(send_thread, NULL, send_msg, NULL);
-	}
+	pthread_t recv_thread;
+	int *fd = malloc(sizeof(int));
+	*fd = client_fd;
+
+	pthread_create(&recv_thread, NULL, recv_msg, fd);
+	pthread_detach(recv_thread);
+
+	send_msg((void *)&client_fd);
 
 	close(client_fd);
 
