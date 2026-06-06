@@ -1,7 +1,31 @@
 #include <stdio.h>
+#include <stdlib.h>
+#include <stdbool.h>
+#include <unistd.h>
 #include <sys/socket.h>
+#include <netinet/in.h>
+#include <arpa/inet.h>
+#include <string.h>
+
+#include <pthread.h>
 
 #define	PORT	5000
+
+void recv_msg(int client_fd) {
+	char recv_msg[64] = { 0 };
+
+	int valread;
+	valread = read(client_fd, recv_msg, sizeof(recv_msg));
+
+	printf("%s", recv_msg);
+}
+
+void send_msg(int client_fd) {
+	char send_msg[64] = { 0 };
+	printf("Message: ");
+	scanf("%s", send_msg);
+	send(client_fd, send_msg, sizeof(send_msg), 0);
+}
 
 int main() {
 	int status, valread, client_fd;
@@ -26,13 +50,12 @@ int main() {
 		return -1;
 	}
 
-	while (true) {
-		char msg[64] = { 0 };
-		printf("Message: ");
-		scanf("%s", msg);
-		send(client_fd, msg, sizeof(msg), 0);
+	pthread_t recv_thread;
+	pthread_t send_thread;
 
-		valread = read(client_fd, msg, sizeof(msg), 0);
+	while (true) {
+		pthread_create(recv_thread, NULL, recv_msg, NULL);
+		pthread_create(send_thread, NULL, send_msg, NULL);
 	}
 
 	close(client_fd);

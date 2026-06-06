@@ -1,5 +1,9 @@
 #include <stdio.h>
+#include <stdlib.h>
+#include <stdbool.h>
+#include <unistd.h>
 #include <sys/socket.h>
+#include <netinet/in.h>
 
 #define	PORT	5000
 
@@ -34,20 +38,19 @@ int main() {
 		exit(EXIT_FAILURE);
 	}
 
+	if ((new_socket = accept(server_fd, (struct sockaddr*)&address, &addrlen)) < 0) {
+		perror("accept");
+		exit(EXIT_FAILURE);
+	}
 	while (true) {
-		if ((new_socket = accept(server_fd, (struct sockaddr*)&address, &addrlen)) < 0) {
-			perror("accept");
-			exit(EXIT_FAILURE);
-		}
-
 		char buffer[64] = { 0 };
 
 		valread = recv(new_socket, buffer, sizeof(buffer), 0);
 		if (valread != 64) {
-			printf("Expected receiving 64 bytes but received %d", valread);
+			printf("Expected receiving 64 bytes but received %d\n", valread);
 		}
 
-		printf("%s", buffer);
+		printf("%s\n", buffer);
 	}
 
 	close(new_socket);
