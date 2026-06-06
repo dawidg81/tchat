@@ -42,15 +42,17 @@ int main() {
 		perror("accept");
 		exit(EXIT_FAILURE);
 	}
-	while (true) {
-		char buffer[64] = { 0 };
 
-		valread = recv(new_socket, buffer, sizeof(buffer), 0);
-		if (valread != 64) {
+	while (true) {
+		char send_buf[64] = "Enter username: ";
+		char recv_buf[64] = { 0 };
+
+		valread = recv(new_socket, recv_buf, sizeof(recv_buf), 0);
+		if (valread != 64 && valread != 0) {
 			printf("Expected receiving 64 bytes but received %d\n", valread);
 		}
 
-		printf("%s\n", buffer);
+		printf("%s\n", recv_buf);
 	}
 
 	close(new_socket);
