@@ -4,8 +4,17 @@
 #include <unistd.h>
 #include <sys/socket.h>
 #include <netinet/in.h>
+#include <string.h>
 
 #define	PORT	5000
+
+void send_msg(int socket, char* msg) {
+	char buffer[65] = { 0 };
+	buffer[0] = 0x00;
+	memcpy(&buffer[1], msg, 64);
+
+	send(socket, buffer, sizeof(buffer), 0);
+}
 
 int main() {
 	int server_fd, new_socket;
@@ -43,13 +52,33 @@ int main() {
 		exit(EXIT_FAILURE);
 	}
 
+	send_msg(new_socket, "Please enter nickname");
+
+	char recv_buf[65] = { 0 };
+	char nickname[16] = { 0 };
+	valread = recv(new_socket, recv_buf, sizeof(recv_buf), 0);
+	/*if (valread == 0) {
+	  // continue;
+	  }*/
+
+	if (valread < 0) {
+		perror("recv");
+	}
+
+	if (valread != sizeof(recv_buf)) {
+		printf("Expected 64 bytes but got %zd\n", valread);
+	}
+
+	memcpy(nickname, &recv_buf[1], 16);
+
+	printf("New client is identifying as %s\n", nickname);
+
 	while (true) {
-		char recv_buf[64] = { 0 };
+		char recv_buf[65] = { 0 };
 
 		valread = recv(new_socket, recv_buf, sizeof(recv_buf), 0);
 
 		if (valread == 0) {
-			printf("Client disconnected\n", valread);
 			continue;
 		}
 
@@ -62,7 +91,11 @@ int main() {
 			printf("Expected 64 bytes but got %zd\n", valread);
 		}
 
-		printf("%s\n", recv_buf);
+		if (recv_buf[0] != 0x00) {
+		  printf("Invalid packet id: %d", recv_buf[0]);
+		}
+
+		printf("%s\n", recv_buf + 1);
 	}
 
 	close(new_socket);

@@ -16,19 +16,23 @@ void *recv_msg(void *arg) {
 	free(arg);
 
 	while (true) {
-		char recv_msg[64] = { 0 };
+		char recv_msg[65] = { 0 };
 
 		int valread;
-		valread = read(client_fd, recv_msg, sizeof(recv_msg));
+		valread = recv(client_fd, recv_msg, sizeof(recv_msg), 0);
 
 		if (valread <= 0) {
 			printf("Disconnected from server\n");
 			break;
 		}
 
+		if (recv_msg[0] != 0x00) {
+			printf("Invalid packet id received: %d", recv_msg[0]);
+		}
+
 		recv_msg[valread] = '\0';
 
-		printf("%s\n", recv_msg);
+		printf("%s\n", recv_msg + 1);
 	}
 
 	return NULL;
@@ -74,14 +78,17 @@ int main() {
 	pthread_detach(recv_thread);
 
 	while (true) {
+		char send_buf[65] = { 0 };
 		char send_msg[64] = { 0 };
+		send_buf[0] = 0x00;
 		printf("Message: ");
 
 		if (fgets(send_msg, sizeof(send_msg), stdin) == NULL) {
 			break;
 		}
+		memcpy(&send_buf[1], send_msg, 64);
 
-		send(client_fd, send_msg, sizeof(send_msg), 0);
+		send(client_fd, send_buf, sizeof(send_buf), 0);
 	}
 
 	close(client_fd);
