@@ -50,12 +50,12 @@ int main() {
 
 		if (valread == 0) {
 			printf("Client disconnected\n", valread);
-			break;
+			continue;
 		}
 
 		if (valread < 0) {
 			perror("recv");
-			break;
+			continue;
 		}
 
 		if (valread != sizeof(recv_buf)) {
