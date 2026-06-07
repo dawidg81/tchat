@@ -44,12 +44,22 @@ int main() {
 	}
 
 	while (true) {
-		char send_buf[64] = "Enter username: ";
 		char recv_buf[64] = { 0 };
 
 		valread = recv(new_socket, recv_buf, sizeof(recv_buf), 0);
-		if (valread != 64 && valread != 0) {
-			printf("Expected receiving 64 bytes but received %d\n", valread);
+
+		if (valread == 0) {
+			printf("Client disconnected\n", valread);
+			break;
+		}
+
+		if (valread < 0) {
+			perror("recv");
+			break;
+		}
+
+		if (valread != sizeof(recv_buf)) {
+			printf("Expected 64 bytes but got %zd\n", valread);
 		}
 
 		printf("%s\n", recv_buf);

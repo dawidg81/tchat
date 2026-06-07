@@ -13,12 +13,25 @@
 
 void *recv_msg(void *arg) {
 	int client_fd = *(int *)arg;
-	char recv_msg[64] = { 0 };
+	free(arg);
 
-	int valread;
-	valread = read(client_fd, recv_msg, sizeof(recv_msg));
+	while (true) {
+		char recv_msg[64] = { 0 };
 
-	printf("%s", recv_msg);
+		int valread;
+		valread = read(client_fd, recv_msg, sizeof(recv_msg));
+
+		if (valread <= 0) {
+			printf("Disconnected from server\n");
+			break;
+		}
+
+		recv_msg[valread] = '\0';
+
+		printf("%s\n", recv_msg);
+	}
+
+	return NULL;
 }
 
 // We send messages in main() !
@@ -63,7 +76,11 @@ int main() {
 	while (true) {
 		char send_msg[64] = { 0 };
 		printf("Message: ");
-		scanf("%s", send_msg);
+
+		if (fgets(send_msg, sizeof(send_msg), stdin) == NULL) {
+			break;
+		}
+
 		send(client_fd, send_msg, sizeof(send_msg), 0);
 	}
 
